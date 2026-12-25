@@ -11,3 +11,4 @@ sentence-transformers>=3,<7
 pypdf>=5
 python-multipart>=0.0.9
 langchain-text-splitters>=0.3
+langgraph>=1.0,<2
