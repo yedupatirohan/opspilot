@@ -65,7 +65,10 @@ def latest_report(incident_id: int, db: Session = Depends(get_db)) -> dict:
     session = db.scalars(query.order_by(InvestigationSession.id.desc())).first()
     if session is None:
         raise HTTPException(404, "No report yet")
-    return {"session_id": session.id, "status": session.status, "report": session.report}
+    pending = select(Approval.id).where(Approval.session_id == session.id, Approval.status == "pending")
+    logs = select(AgentExecutionLog.agent).where(AgentExecutionLog.session_id == session.id)
+    return {"session_id": session.id, "status": session.status, "report": session.report,
+            "approval_id": db.scalar(pending), "agents": db.scalars(logs.order_by(AgentExecutionLog.id)).all()}
 
 
 @router.post("/approvals/{approval_id}/{decision}")

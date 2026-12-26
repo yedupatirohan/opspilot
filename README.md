@@ -20,3 +20,7 @@ Start one locally, then run the migration from `backend/`:
     docker run -d --name opspilot-db -e POSTGRES_USER=opspilot -e POSTGRES_PASSWORD=change-me -e POSTGRES_DB=opspilot -p 5432:5432 postgres:16
     cp ../.env.example .env
     alembic upgrade head
+
+## Dashboard
+
+![OpsPilot dashboard](docs/dashboard.png)
