@@ -16,7 +16,7 @@ from app.rag.store import get_store
 
 class Store:
     def search(self, query, limit):
-        return [{"filename": "db.md", "page": None, "score": 0.5, "text": "pool exhausted"}]
+        return [{"filename": "db.md", "page": None, "score": 0.5, "text": "pool exhausted, check or restart"}]
 
 
 def fake(agent, prompt):

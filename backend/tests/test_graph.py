@@ -4,7 +4,7 @@ from langgraph.types import Command
 
 from app.agents.graph import build_graph
 
-HIT = {"filename": "db.md", "page": None, "score": 0.5, "text": "pool exhausted"}
+HIT = {"filename": "db.md", "page": None, "score": 0.5, "text": "pool exhausted, check or restart"}
 
 
 def fake_llm(risky=False, source=1, calls=None):
@@ -44,9 +44,15 @@ def test_no_context_skips_analysis() -> None:
     assert result["report"]["status"] == "insufficient_evidence" and calls == ["classify"]
 
 
-def test_bad_citation_retries_then_gives_up() -> None:
+def test_wrong_citation_is_corrected() -> None:
+    result = run(fake_llm(source=9))[2]
+    assert result["report"]["causes"][0]["sources"] == [1]
+
+
+def test_unsupported_claim_retries_then_gives_up() -> None:
     calls: list[str] = []
-    result = run(fake_llm(source=9, calls=calls))[2]
+    other = {**HIT, "text": "disk is full"}
+    result = run(fake_llm(calls=calls), hits=(other,))[2]
     assert result["report"]["status"] == "insufficient_evidence" and calls.count("verify") == 3
 
 

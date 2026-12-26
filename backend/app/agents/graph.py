@@ -8,6 +8,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.types import interrupt
 from pydantic import BaseModel, ValidationError
 
+from app.agents.citations import match
 from app.agents.schemas import Analysis, Classification, Plan, Verdict
 
 LLM = Callable[[str, str], str]  # (agent name, prompt) -> JSON text
@@ -75,11 +76,12 @@ def build_graph(llm: LLM, search: Search, max_retries: int = 2, checkpointer=Non
     def verify(s: State) -> dict:
         data = {"causes": s["causes"], "steps": s["steps"], "context": s["context"]}
         problems = list(ask(llm, "verify", Verdict, data).unsupported)
-        known = {c["id"] for c in s["context"]}
-        for item in [*s["causes"], *s["steps"]]:  # citations are also checked in code
-            if not item["sources"] or not set(item["sources"]) <= known:
-                problems.append(f"bad citation: {item.get('cause') or item.get('action')}")
-        return {"unsupported": problems, "attempts": s["attempts"] + 1}
+        causes = [{**c, "sources": match(c["cause"], s["context"])} for c in s["causes"]]
+        steps = [{**p, "sources": match(p["action"], s["context"])} for p in s["steps"]]
+        for item in [*causes, *steps]:
+            if not item["sources"]:
+                problems.append(f"not found in sources: {item.get('cause') or item.get('action')}")
+        return {"causes": causes, "steps": steps, "unsupported": problems, "attempts": s["attempts"] + 1}
 
     def after_verify(s: State) -> str:
         if not s["unsupported"]:
