@@ -1,7 +1,7 @@
 # OpsPilot
 Agentic AI incident investigation and resolution platform.
 
-**Status: Phase 2 of 10.** Health and incident create, list and get work. Auth is not built yet.
+**Status: in progress.** Incident APIs, document search and AI investigation with approval. Dashboard and Docker are next.
 See `docs/ARCHITECTURE.md` for the design and plan.
 
 ## Run (Python 3.11+)

@@ -15,6 +15,7 @@ class Settings(BaseSettings):
     llm_model: str = "llama3.2:3b"
     embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
     max_verification_retries: int = 2
+    approval_key: str = ""
 
 
 @lru_cache
