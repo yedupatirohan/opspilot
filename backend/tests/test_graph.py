@@ -28,7 +28,7 @@ def run(llm, hits=(HIT,)):
 
 def test_verified_report_cites_sources() -> None:
     result = run(fake_llm())[2]
-    assert result["report"]["status"] == "verified"
+    assert result["report"]["status"] == "source_matched"
     assert result["report"]["sources"][0]["filename"] == "db.md"
 
 
@@ -59,4 +59,10 @@ def test_unsupported_claim_retries_then_gives_up() -> None:
 def test_invalid_llm_output_is_retried() -> None:
     good, replies = fake_llm(), iter(["not json"])
     result = run(lambda a, p: next(replies, None) or good(a, p))[2]
-    assert result["report"]["status"] == "verified"
+    assert result["report"]["status"] == "source_matched"
+
+
+def test_model_objection_is_shown_as_warning() -> None:
+    good = fake_llm()
+    result = run(lambda a, p: '{"unsupported": ["pool"]}' if a == "verify" else good(a, p))[2]
+    assert result["report"]["model_warnings"] == ["pool"]

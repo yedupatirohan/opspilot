@@ -36,6 +36,7 @@ class State(TypedDict, total=False):
     causes: list[dict]
     steps: list[dict]
     unsupported: list[str]
+    warnings: list[str]
     attempts: int
     approved: bool
     report: dict
@@ -75,13 +76,14 @@ def build_graph(llm: LLM, search: Search, max_retries: int = 2, checkpointer=Non
 
     def verify(s: State) -> dict:
         data = {"causes": s["causes"], "steps": s["steps"], "context": s["context"]}
-        problems = list(ask(llm, "verify", Verdict, data).unsupported)
+        warnings = ask(llm, "verify", Verdict, data).unsupported  # advisory: small models over-reject
+        problems: list[str] = []
         causes = [{**c, "sources": match(c["cause"], s["context"])} for c in s["causes"]]
         steps = [{**p, "sources": match(p["action"], s["context"])} for p in s["steps"]]
         for item in [*causes, *steps]:
             if not item["sources"]:
                 problems.append(f"not found in sources: {item.get('cause') or item.get('action')}")
-        return {"causes": causes, "steps": steps, "unsupported": problems, "attempts": s["attempts"] + 1}
+        return {"causes": causes, "steps": steps, "unsupported": problems, "warnings": warnings, "attempts": s["attempts"] + 1}
 
     def after_verify(s: State) -> str:
         if not s["unsupported"]:
@@ -93,7 +95,7 @@ def build_graph(llm: LLM, search: Search, max_retries: int = 2, checkpointer=Non
         used = [c for c in s["context"] if c["id"] in cited]
         confidence = round(sum(c["score"] for c in used) / len(used), 2)
         return {"report": {
-            "status": "verified", "classification": s["classification"],
+            "status": "source_matched", "model_warnings": s["warnings"], "classification": s["classification"],
             "causes": s["causes"], "steps": s["steps"], "retrieval_confidence": confidence,
             "sources": [{k: c[k] for k in ("id", "filename", "page", "score")} for c in used],
         }}
