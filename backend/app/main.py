@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 
-from app.api import documents, health, incidents, investigations
+from app.api import documents, health, incidents, insights, investigations
 from app.core.config import get_settings
 
 
@@ -10,6 +10,7 @@ def create_app() -> FastAPI:
     app.include_router(incidents.router)
     app.include_router(documents.router)
     app.include_router(investigations.router)
+    app.include_router(insights.router)
     return app
 
 
