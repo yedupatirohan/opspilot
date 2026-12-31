@@ -15,7 +15,8 @@ export default function App() {
   const [filter, setFilter] = useState("");
   const [selected, setSelected] = useState(null);
   const [result, setResult] = useState(null);
-  const [key, setKey] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
 
@@ -48,7 +49,11 @@ export default function App() {
     setResult(await api(`/incidents/${selected}/report`));
   });
   const decide = (decision) => run("Saving", async () => {
-    await api(`/approvals/${result.approval_id}/${decision}`, { method: "POST", headers: { "X-Approval-Key": key } });
+    const login = await api("/auth/login", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password }) });
+    await api(`/approvals/${result.approval_id}/${decision}`, { method: "POST",
+      headers: { Authorization: `Bearer ${login.access_token}` } });
+    setPassword("");
     setResult(await api(`/incidents/${selected}/report`));
   });
   const upload = (e) => {
@@ -116,7 +121,8 @@ export default function App() {
               </>}
               {result.approval_id && <div className="approval">
                 <h3>Human approval needed</h3>
-                <input type="password" placeholder="Approval key" value={key} onChange={(e) => setKey(e.target.value)} />
+                <input type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} />
+                <input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} />
                 <button onClick={() => decide("approve")} disabled={!!busy}>Approve</button>
                 <button onClick={() => decide("reject")} disabled={!!busy}>Reject</button>
               </div>}

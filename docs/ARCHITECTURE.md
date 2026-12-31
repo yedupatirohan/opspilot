@@ -29,4 +29,4 @@ flowchart TD
 5. A person approves or rejects risky steps. The decision is stored; nothing is executed.
 
 ## Not built
-User login, and PostgreSQL and Docker verification.
+Login on non-approval endpoints, and PostgreSQL and Docker verification.

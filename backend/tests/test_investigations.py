@@ -7,7 +7,8 @@ from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
 from app.core.config import get_settings
-from app.db.models import Base
+from app.core.security import hash_password
+from app.db.models import Base, User
 from app.db.session import get_db
 from app.llm.ollama import get_llm
 from app.main import create_app
@@ -30,9 +31,12 @@ def fake(agent, prompt):
 
 @pytest.fixture
 def client(monkeypatch):
-    monkeypatch.setattr(get_settings(), "approval_key", "test-key")
+    monkeypatch.setattr(get_settings(), "secret_key", "k" * 32)
     engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
     Base.metadata.create_all(engine)
+    with Session(engine) as s:
+        s.add(User(email="a@b.co", password_hash=hash_password("password123")))
+        s.commit()
 
     def db():
         with Session(engine, expire_on_commit=False) as session:
@@ -49,8 +53,12 @@ def test_investigate_then_approve(client) -> None:
     assert result["status"] == "awaiting_approval"
     url = f"/api/approvals/{result['approval_id']}/approve"
     assert client.post(url).status_code == 401
-    assert client.post(url, headers={"X-Approval-Key": "test-key"}).json()["status"] == "approved"
-    assert client.post(url, headers={"X-Approval-Key": "test-key"}).status_code == 409
+    bad = client.post("/api/auth/login", json={"email": "a@b.co", "password": "nope"})
+    assert bad.status_code == 401
+    login = client.post("/api/auth/login", json={"email": "a@b.co", "password": "password123"})
+    auth = {"Authorization": "Bearer " + login.json()["access_token"]}
+    assert client.post(url, headers=auth).json()["status"] == "approved"
+    assert client.post(url, headers=auth).status_code == 409
     assert client.get("/api/incidents/1/report").json()["status"] == "approved"
 
 

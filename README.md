@@ -24,11 +24,12 @@ Create `backend/.env`:
 
     DATABASE_URL=sqlite:///./opspilot.db
     QDRANT_URL=path:./qdrant_data
-    APPROVAL_KEY=pick-a-secret
+    SECRET_KEY=a-random-string-of-32-or-more-characters
 
 Start the backend:
 
     alembic upgrade head
+    python -m app.create_user
     uvicorn app.main:app
 
 In a second terminal:
@@ -44,7 +45,7 @@ API docs are at http://localhost:8000/docs.
 From `backend/`, run `pytest`. Tests use a fake model.
 
 ## Limitations
-- No user login; approvals use a shared key. For local use only.
+- Login protects approvals only; other endpoints are open. For local use only.
 - Citation matching compares words, not meaning.
 - A 3B model can give incomplete answers, so check reports by hand.
 - Tested with SQLite; PostgreSQL and Docker are not yet verified.
