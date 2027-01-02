@@ -1,19 +1,37 @@
-body { margin: 0; font: 14px system-ui, sans-serif; background: #0f172a; color: #e2e8f0; }
-main { max-width: 1100px; margin: auto; padding: 16px; }
-header, .stats { display: flex; gap: 12px; align-items: center; justify-content: space-between; }
-.stats div, .card { background: #1e293b; border-radius: 8px; padding: 14px; }
-.stats div { flex: 1; text-transform: capitalize; }
-.stats b { display: block; font-size: 24px; }
-.grid { display: grid; grid-template-columns: 320px 1fr; gap: 12px; margin-top: 12px; align-items: start; }
-aside { display: grid; gap: 12px; }
-input, textarea, select { box-sizing: border-box; width: 100%; margin-bottom: 8px; padding: 8px; background: #0f172a; color: inherit; border: 1px solid #334155; border-radius: 6px; }
-button { padding: 8px 14px; margin-right: 8px; border: 0; border-radius: 6px; background: #2563eb; color: white; cursor: pointer; }
-button:disabled { opacity: .5; }
-.row { display: block; width: 100%; text-align: left; margin-bottom: 6px; background: #334155; }
-.row.active { outline: 2px solid #60a5fa; }
-small { display: block; color: #94a3b8; }
-.critical, .high, em { color: #f87171; } .medium { color: #fbbf24; } .low { color: #4ade80; }
-.flow span { display: inline-block; margin: 2px; padding: 3px 8px; border: 1px solid #475569; border-radius: 12px; }
-.approval { border: 1px solid #fbbf24; border-radius: 8px; padding: 12px; }
-.error { background: #7f1d1d; padding: 10px; border-radius: 6px; }
-@media (max-width: 700px) { .grid { grid-template-columns: 1fr; } }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; font: 14px/1.5 "Segoe UI", system-ui, sans-serif; color: #e6edf7;
+  background: radial-gradient(circle at 10% 0%, #1d2b64, #0b1020 55%) fixed; }
+main { max-width: 1180px; margin: auto; padding: 24px; }
+header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+h1 { margin: 0; font-size: 30px; background: linear-gradient(90deg, #60a5fa, #c084fc);
+  -webkit-background-clip: text; background-clip: text; color: transparent; }
+h2 { margin: 0 0 12px; font-size: 17px; }
+h3 { margin: 22px 0 8px; color: #a5b4fc; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; }
+.stats div, .card { background: rgba(30, 41, 70, .7); border: 1px solid #2c3a5e; border-radius: 14px;
+  padding: 16px; box-shadow: 0 8px 24px rgba(0, 0, 0, .25); }
+.stats div { text-transform: capitalize; color: #9fb0d0; }
+.stats b { display: block; font-size: 30px; color: #fff; }
+.grid { display: grid; grid-template-columns: 330px 1fr; gap: 16px; margin-top: 16px; align-items: start; }
+aside { display: grid; gap: 16px; }
+input, textarea, select { width: 100%; margin-bottom: 10px; padding: 10px; color: inherit;
+  background: #0f1730; border: 1px solid #34436b; border-radius: 8px; font: inherit; }
+input:focus, textarea:focus, select:focus { outline: 2px solid #818cf8; }
+button { margin-right: 8px; padding: 9px 18px; border: 0; border-radius: 8px; color: #fff; cursor: pointer;
+  font: inherit; font-weight: 600; background: linear-gradient(90deg, #2563eb, #7c3aed); }
+button:hover:enabled { filter: brightness(1.15); }
+button:disabled { opacity: .5; cursor: wait; }
+.row { display: block; width: 100%; margin-bottom: 8px; text-align: left; background: #26345a; }
+.row.active { background: #34467a; box-shadow: inset 4px 0 #a78bfa; }
+article li { margin-bottom: 8px; padding: 10px 12px; background: #17213f; border-radius: 8px; }
+article ol, article ul { padding-left: 22px; }
+small { display: block; color: #93a4c8; font-weight: 400; }
+.critical, .high, em { color: #fb7185 !important; }
+.medium { color: #fbbf24 !important; }
+.low { color: #4ade80 !important; }
+.flow span { display: inline-block; margin: 3px; padding: 4px 12px; border-radius: 20px;
+  background: #1e3a5f; border: 1px solid #3b82f6; }
+.approval { margin-top: 20px; padding: 16px; border: 1px solid #fbbf24; border-radius: 12px; background: #2a2412; }
+.approval button:last-child { background: #be123c; }
+.error { padding: 12px; border-radius: 10px; background: #7f1d1d; }
+@media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
